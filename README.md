@@ -1,117 +1,105 @@
 # Real-ESRGAN A3 Upscaling Tool
 
-This project provides a CLI tool to upscale images to **A3 @ 300 DPI** using Real-ESRGAN.
+This project provides a CLI tool to upscale images to A3 at 300 DPI using Real-ESRGAN.
 
----
+## References
 
-## 🔗 References
-
-- Real-ESRGAN Repository:
+- Real-ESRGAN repository:
   https://github.com/xinntao/Real-ESRGAN
+- RealESRGAN_x4plus weights:
+  https://github.com/xinntao/Real-ESRGAN/releases/download/v0.3.0/RealESRGAN_x4plus.pth
 
-- Weights (x4plus):
-  https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+## Setup
 
----
+### 1. Create the Conda environment
 
-## 🚀 Setup
-
-### 1. Create Conda Environment
 ```bash
 conda env create -f environment.yml
 conda activate realesrgan-a3-upscale
 ```
 
-### 2. Download Weights
+### 2. Download weights
+
 ```bash
 mkdir -p weights
-wget https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth -P weights
+wget https://github.com/xinntao/Real-ESRGAN/releases/download/v0.3.0/RealESRGAN_x4plus.pth -P weights
 ```
 
-### 3. Run Setup Script (optional)
+### 3. Optional setup helper
+
 ```bash
 chmod +x setup.sh
 ./setup.sh
 ```
 
----
+## Important
 
-## 🧠 Usage
+- Run the script from the `realesrgan-a3-upscale` Conda environment.
+- Use `python`, not system `python3`, after activating the environment.
+- The script now uses the correct `RealESRGANer` API internally.
+- For `6x` and `8x` targets, it performs one Real-ESRGAN pass and then a high-quality resize to avoid CUDA out-of-memory errors.
+- Tiled inference is enabled by default with `--tile 512`.
 
-### Batch Upscaling
+## Usage
+
+### Batch upscaling
+
 ```bash
+conda activate realesrgan-a3-upscale
 python upscale.py -i ./input -o ./output
 ```
 
-### Verbose Mode
+### Verbose mode
+
 ```bash
+conda activate realesrgan-a3-upscale
 python upscale.py -i ./input -o ./output -v
 ```
 
----
+### With a smaller tile size for tighter GPU memory
 
-## 📂 Input Structure
+```bash
+conda activate realesrgan-a3-upscale
+python upscale.py -i ./input -o ./output --tile 256 -v
+```
+
+## Input structure
 
 Place your images inside:
-```
+
+```text
 input/
   image1.jpg
   image2.png
 ```
 
----
+## Output
 
-## 📤 Output
+Upscaled images are written to:
 
-Upscaled images will be written to:
-```
+```text
 output/
   image1_A3_300dpi.png
   image2_A3_300dpi.png
 ```
 
----
+## How It Works
 
-## ⚙️ How it Works
+- Detects image resolution automatically.
+- Computes the required upscale factor for A3 at 300 DPI.
+- Uses the RealESRGAN_x4plus model for the main enhancement step.
+- Applies a final high-quality resize when the target scale is above `4x`.
+- Preserves orientation by targeting either `4961x3508` or `3508x4961`.
 
-- Automatically detects image resolution
-- Computes required upscale factor
-- Uses Real-ESRGAN (x4plus) iteratively
-- Ensures minimum A3 resolution (4961×3508 or 3508×4961)
+## Troubleshooting
 
----
+- If you see `fallback mode`, Real-ESRGAN could not be initialized. Run with `-v` to see the exact reason.
+- If you hit GPU memory issues, lower the tile size with `--tile 256` or `--tile 128`.
+- If the command works with `python` inside Conda but not with `python3`, you are likely using the wrong interpreter.
 
-## ⚠️ Notes
-
-- If you see:
-  `fallback mode`
-  → Real-ESRGAN is not properly loaded (check weights path)
-
-- Best results for:
-  - Paintings
-  - Abstract art
-  - Low-resolution images
-
----
-
-## 🔥 Tips
-
-- Use PNG for best quality
-- For very small images (<500px), expect 8× scaling
-- GPU recommended (CUDA)
-
----
-
-## 🧪 Test
+## Quick Check
 
 ```bash
-python -c "from realesrgan import RealESRGAN; print('OK')"
+conda activate realesrgan-a3-upscale
+python upscale.py -i ./input -o ./output --dry-run -v
 ```
-
----
-
-## 🎯 Next Steps
-
-- Add batch watcher
-- Add tiling for large images
-- Add automatic model selection

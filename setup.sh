@@ -64,6 +64,25 @@ else
     echo "✅ Weights already exist"
 fi
 
+echo "🧪 Verifying Real-ESRGAN imports..."
+python - <<'PY'
+import sys
+try:
+    import torch
+    try:
+        import torchvision.transforms.functional_tensor  # noqa: F401
+    except ModuleNotFoundError:
+        import torchvision.transforms._functional_tensor as _functional_tensor
+        sys.modules["torchvision.transforms.functional_tensor"] = _functional_tensor
+    from basicsr.archs.rrdbnet_arch import RRDBNet  # noqa: F401
+    from realesrgan.utils import RealESRGANer  # noqa: F401
+    print("✅ Real-ESRGAN imports look good")
+    print(f"   torch={torch.__version__}, cuda={torch.cuda.is_available()}")
+except Exception as exc:
+    print("⚠️ Real-ESRGAN import check failed:")
+    print(f"   {exc}")
+    print("   The CLI may fall back unless this environment is fixed.")
+PY
 
 echo "=============================="
 echo "✅ Setup complete!"
@@ -71,4 +90,5 @@ echo "=============================="
 
 echo ""
 echo "👉 Next step:"
+echo "conda activate $ENV_NAME"
 echo "python upscale.py -i ./input -o ./output"

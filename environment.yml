@@ -1,0 +1,29 @@
+name: realesrgan-a3-upscale
+
+channels:
+  - pytorch
+  - nvidia
+  - defaults
+
+dependencies:
+  - python=3.10
+
+  # PyTorch + CUDA
+  - pytorch>=2.1
+  - torchvision>=0.16
+  - pytorch-cuda=12.1
+
+  # Core (minimal)
+  - numpy>=1.24
+  - tqdm>=4.66
+
+  - pip
+
+  # Pip packages (avoid conda conflicts)
+  - pip:
+      - pillow>=10.0.0
+      - realesrgan==0.3.0
+      - basicsr>=1.4.2
+      - scikit-image>=0.21.0
+      - imageio>=2.31.0
+      - opencv-python-headless>=4.8.0
